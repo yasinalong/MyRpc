@@ -1,0 +1,112 @@
+[
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Acceptor.cc.o -c /home/long/codeplus/mymuduo/Acceptor.cc",
+  "file": "/home/long/codeplus/mymuduo/Acceptor.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/AppendFile.cc.o -c /home/long/codeplus/mymuduo/AppendFile.cc",
+  "file": "/home/long/codeplus/mymuduo/AppendFile.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/AsyncLogging.cc.o -c /home/long/codeplus/mymuduo/AsyncLogging.cc",
+  "file": "/home/long/codeplus/mymuduo/AsyncLogging.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Buffer.cc.o -c /home/long/codeplus/mymuduo/Buffer.cc",
+  "file": "/home/long/codeplus/mymuduo/Buffer.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Channel.cc.o -c /home/long/codeplus/mymuduo/Channel.cc",
+  "file": "/home/long/codeplus/mymuduo/Channel.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/CurrentThread.cc.o -c /home/long/codeplus/mymuduo/CurrentThread.cc",
+  "file": "/home/long/codeplus/mymuduo/CurrentThread.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/DefaultPoller.cc.o -c /home/long/codeplus/mymuduo/DefaultPoller.cc",
+  "file": "/home/long/codeplus/mymuduo/DefaultPoller.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/EpollPoller.cc.o -c /home/long/codeplus/mymuduo/EpollPoller.cc",
+  "file": "/home/long/codeplus/mymuduo/EpollPoller.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/EventLoop.cc.o -c /home/long/codeplus/mymuduo/EventLoop.cc",
+  "file": "/home/long/codeplus/mymuduo/EventLoop.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/EventLoopThread.cc.o -c /home/long/codeplus/mymuduo/EventLoopThread.cc",
+  "file": "/home/long/codeplus/mymuduo/EventLoopThread.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/EventLoopThreadPool.cc.o -c /home/long/codeplus/mymuduo/EventLoopThreadPool.cc",
+  "file": "/home/long/codeplus/mymuduo/EventLoopThreadPool.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/InetAddress.cc.o -c /home/long/codeplus/mymuduo/InetAddress.cc",
+  "file": "/home/long/codeplus/mymuduo/InetAddress.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/LogFile.cc.o -c /home/long/codeplus/mymuduo/LogFile.cc",
+  "file": "/home/long/codeplus/mymuduo/LogFile.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/LogStream.cc.o -c /home/long/codeplus/mymuduo/LogStream.cc",
+  "file": "/home/long/codeplus/mymuduo/LogStream.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Logging.cc.o -c /home/long/codeplus/mymuduo/Logging.cc",
+  "file": "/home/long/codeplus/mymuduo/Logging.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Poller.cc.o -c /home/long/codeplus/mymuduo/Poller.cc",
+  "file": "/home/long/codeplus/mymuduo/Poller.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Socket.cc.o -c /home/long/codeplus/mymuduo/Socket.cc",
+  "file": "/home/long/codeplus/mymuduo/Socket.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/TcpConnection.cc.o -c /home/long/codeplus/mymuduo/TcpConnection.cc",
+  "file": "/home/long/codeplus/mymuduo/TcpConnection.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/TcpConnectionPool.cc.o -c /home/long/codeplus/mymuduo/TcpConnectionPool.cc",
+  "file": "/home/long/codeplus/mymuduo/TcpConnectionPool.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/TcpServer.cc.o -c /home/long/codeplus/mymuduo/TcpServer.cc",
+  "file": "/home/long/codeplus/mymuduo/TcpServer.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Thread.cc.o -c /home/long/codeplus/mymuduo/Thread.cc",
+  "file": "/home/long/codeplus/mymuduo/Thread.cc"
+},
+{
+  "directory": "/home/long/codeplus/mymuduo/build",
+  "command": "/usr/bin/g++ -Dmymuduo_EXPORTS -I/home/long/codeplus/mymuduo/include -I/home/long/codeplus/mymuduo/include/Log -g -g -O0 -fPIC -std=gnu++11 -o CMakeFiles/mymuduo.dir/Timestamp.cc.o -c /home/long/codeplus/mymuduo/Timestamp.cc",
+  "file": "/home/long/codeplus/mymuduo/Timestamp.cc"
+}
+]
