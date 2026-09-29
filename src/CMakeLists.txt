@@ -18,6 +18,9 @@ add_custom_target(rpcheader_proto_gen DEPENDS ${RPC_PROTO_SRC} ${RPC_PROTO_HDR})
 
 
 #编译为静态库
+# Include the generated source even when it does not exist at configure time.
+list(REMOVE_ITEM SRC_LISTS ./rpcheader.pb.cc rpcheader.pb.cc ${RPC_PROTO_SRC})
+list(APPEND SRC_LISTS ${RPC_PROTO_SRC})
 add_library(mprpc ${SRC_LISTS})
 add_dependencies(mprpc rpcheader_proto_gen)
 

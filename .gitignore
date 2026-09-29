@@ -1,0 +1,62 @@
+# Operating system files
+.DS_Store
+._*
+Thumbs.db
+
+# Editors and local tooling
+.vscode/
+.idea/
+.clangd/
+.cache/
+*.swp
+*.swo
+*~
+
+# CMake build trees and generated metadata
+build/
+build-*/
+cmake-build-*/
+out/
+.cmake/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+Makefile
+
+# C/C++ compiler and linker outputs
+*.o
+*.obj
+*.o.d
+*.pb.cc
+*.pb.h
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+
+# Project build outputs
+/bin/consurmer
+/bin/provider
+/lib/
+/src/mymuduo/lib/
+/src/mymuduo/example/main
+/src/mymuduo/example/testlibevent
+/src/mymuduo/example/testmuduo
+
+# Local runtime configuration
+/bin/new.config
+*.local.config
+
+# Logs, coverage, and crash dumps
+*.log
+*.gcda
+*.gcno
+*.gcov
+core
+core.*
+vgcore.*
