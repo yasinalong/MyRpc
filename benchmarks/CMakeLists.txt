@@ -1,0 +1,5 @@
+add_executable(rpc_benchmark rpc_benchmark.cc)
+target_link_libraries(rpc_benchmark mprpc user_proto)
+
+add_executable(rpc_benchmark_server rpc_benchmark_server.cc)
+target_link_libraries(rpc_benchmark_server mprpc user_proto)
