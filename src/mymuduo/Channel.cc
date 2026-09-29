@@ -44,38 +44,46 @@ void Channel::handleEvent(Timestamp receiveTime)
 }
 void Channel::handleEventWithGuard(Timestamp receiveTime)
 {
-    if ((revents_ & EPOLLHUP) && !(revents_ & EPOLLIN))
+    // A callback may remove and destroy the Channel (Connector does this when
+    // a nonblocking connect completes). Snapshot every value first so event
+    // dispatch never dereferences `this` after invoking the first callback.
+    const int returned_events = revents_;
+    const EventCallback close_callback = closeCallback_;
+    const EventCallback error_callback = errorCallback_;
+    const ReadEventCallback read_callback = readCallback_;
+    const EventCallback write_callback = writeCallback_;
+
+    if ((returned_events & EPOLLHUP) && !(returned_events & EPOLLIN))
     {
         // EPOLLHUP 事件表示对端关闭了连接，如果没有 EPOLLIN 事件
         //说明没有数据可读了，就可以认为连接已经关闭了，就可以执行 closeCallback_ 回调函数了
-        if (closeCallback_)
+        if (close_callback)
         {
-            closeCallback_();
+            close_callback();
         }
     }
-    if (revents_ & EPOLLERR)
+    if (returned_events & EPOLLERR)
     {
         // EPOLLERR 事件表示发生了错误，可以执行 errorCallback_ 回调函数
-        if (errorCallback_)
+        if (error_callback)
         {
-            errorCallback_();
+            error_callback();
         }
     }
-    if (revents_ & (EPOLLIN | EPOLLPRI | EPOLLRDHUP))
+    if (returned_events & (EPOLLIN | EPOLLPRI | EPOLLRDHUP))
     {
         //可读事件
-        if (readCallback_)
+        if (read_callback)
         {
-            readCallback_(receiveTime);
+            read_callback(receiveTime);
         }
     }
-    if (revents_ & EPOLLOUT)
+    if (returned_events & EPOLLOUT)
     {
         //可写事件
-        if (writeCallback_)
+        if (write_callback)
         {
-            writeCallback_();
+            write_callback();
         }
     }
 }
-

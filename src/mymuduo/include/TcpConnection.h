@@ -21,6 +21,7 @@ public:
     const InetAddress &localAddress() const { return localAddr_; }
     const InetAddress &peerAddress() const { return peerAddr_; }
     bool connected() const { return state_ == kConnected; }
+    int fd() const { return channel_->fd(); }
 
 
     void send(const std::string& buf);
@@ -28,11 +29,17 @@ public:
 
     void shutdown();
     void shutdownInLoop();
+    void forceClose();
     //设置各回调函数
     void setConnectionCallback(const ConnectionCallback &cb) { connectionCallback_ = cb; }
     void setMessageCallback(const MessageCallback &cb) { messageCallback_ = cb; }
     void setCloseCallback(const CloseCallback &cb) { closeCallback_ = cb; }
-    void setHighWaterMarkCallback(const HightWaterMarkCallback &cb) { highWaterMarkCallback_ = cb; }
+    void setHighWaterMarkCallback(const HightWaterMarkCallback &cb,
+                                  size_t highWaterMark = 64U * 1024U * 1024U)
+    {
+        highWaterMarkCallback_ = cb;
+        highWaterMark_ = highWaterMark;
+    }
     void setWriteCompleteCallback(const WriteCompleteCallback &cb) { writeCompleteCallback_ = cb; }
 
     //连接建立

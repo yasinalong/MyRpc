@@ -30,6 +30,7 @@ public:
     //设置非阻塞
     void setNonBlockAndCloseOnExec();
 private:
+    static void setNonBlockAndCloseOnExec(int fd);
     int sockfd_;
 };
 #endif // SOCKET_H

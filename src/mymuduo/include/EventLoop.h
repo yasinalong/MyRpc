@@ -5,13 +5,16 @@
 #include <memory>
 #include <functional>
 #include <mutex>
+#include <chrono>
 #include "CurrentThread.h"
 #include "Timestamp.h"
+#include "TimerId.h"
 #include "nocopyable.h"
 #include "Poller.h"
 
 class Channel;
 class Poller;
+class TimerQueue;
 class EventLoop : public nocopyable
 {
 public:
@@ -33,6 +36,11 @@ public:
     // 把 cb 放入队列，唤醒 EventLoop 所在线程执行 cb
     void queueInLoop(Functor cb);
 
+    TimerId runAt(std::chrono::steady_clock::time_point when, Functor cb);
+    TimerId runAfter(std::chrono::milliseconds delay, Functor cb);
+    TimerId runEvery(std::chrono::milliseconds interval, Functor cb);
+    void cancel(TimerId timer_id);
+
     void wakeup();
     void updateChannel(Channel *channel);
     void removeChannel(Channel *channel);
@@ -48,9 +56,10 @@ private:
     Timestamp pollReturnTime_; // poll 返回的时间
 
     bool looping_;                   // 是否正在事件循环
-    bool quit_;                      // 是否退出事件循环
+    std::atomic_bool quit_;          // 是否退出事件循环
     const pid_t threadId_;           // 线程 id
     std::unique_ptr<Poller> poller_; // 事件分发器
+    std::unique_ptr<TimerQueue> timerQueue_;
     ChannelList activeChannels_;     // 活跃的 channel 列表
 
     int wakeupFd_;                           // 用于唤醒事件循环的文件描述符

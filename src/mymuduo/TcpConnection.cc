@@ -23,8 +23,9 @@ void TcpConnection::handleRead(Timestamp receiveTime)
     int savedErrno = 0;
     ssize_t n = inputBuffer_.readFd(channel_->fd(), &savedErrno);
     if (n > 0)
-    {   
-        messageCallback_(shared_from_this(), &inputBuffer_, receiveTime);
+    {
+        if (messageCallback_)
+            messageCallback_(shared_from_this(), &inputBuffer_, receiveTime);
     }
     else if (n == 0)
     {
@@ -33,6 +34,9 @@ void TcpConnection::handleRead(Timestamp receiveTime)
     else
     {
         errno = savedErrno;
+        if (savedErrno == EAGAIN || savedErrno == EWOULDBLOCK ||
+            savedErrno == EINTR)
+            return;
         LOG_ERROR << "TcpConnection::handleRead";
         handleError();
     }
@@ -70,7 +74,14 @@ void TcpConnection::handleWrite()
         }
         else
         {
-            LOG_ERROR << "TcpConnection::handleWrite";
+            if (savedErrno != EAGAIN && savedErrno != EWOULDBLOCK &&
+                savedErrno != EINTR)
+            {
+                errno = savedErrno;
+                LOG_ERROR << "TcpConnection::handleWrite";
+                if (savedErrno == EPIPE || savedErrno == ECONNRESET)
+                    handleClose();
+            }
         }
     }
     else
@@ -86,8 +97,12 @@ void TcpConnection::handleClose()
     {
         setState(kDisconnected);
         channel_->disableAll();
+        const TcpConnectionPtr self = shared_from_this();
         CloseCallback cb = closeCallback_;
-        loop_->queueInLoop(std::bind(cb, shared_from_this()));
+        if (cb)
+            cb(self);
+        else
+            connectDestroyed();
     }
 }
 void TcpConnection::handleError()
@@ -99,8 +114,13 @@ void TcpConnection::handleError()
     {
         err = errno;
     }
+    else
+    {
+        err = optval;
+    }
 
     LOG_ERROR << "TcpConnection::handleError [" << name_ << "] - SO_ERROR = " << err;
+    handleClose();
 }
 
 
@@ -114,8 +134,10 @@ void TcpConnection::send(const std::string &buf)
         }
         else
         {
-            loop_->runInLoop(std::bind(
-                &TcpConnection::sendInLoop, this, buf.c_str(), buf.size()));
+            const TcpConnectionPtr self = shared_from_this();
+            loop_->runInLoop([self, buf] {
+                self->sendInLoop(buf.data(), buf.size());
+            });
         }
     }
 }
@@ -135,7 +157,11 @@ void TcpConnection::sendInLoop(const char *buf, size_t len)
     //如果 outputBuffer_ 中没有待发送的数据，那么就直接把数据发送出去
     if (!channel_->isWriting() && outputBuffer_.readableBytes() == 0)
     {
-        nwrote = ::write(channel_->fd(), buf, len);
+#ifdef MSG_NOSIGNAL
+        nwrote = ::send(channel_->fd(), buf, len, MSG_NOSIGNAL);
+#else
+        nwrote = ::send(channel_->fd(), buf, len, 0);
+#endif
         if (nwrote >= 0)
         {
             remaining = len - nwrote;
@@ -162,10 +188,15 @@ void TcpConnection::sendInLoop(const char *buf, size_t len)
 
     if (!faultError && remaining > 0)
     {
-        //超过了水位线，执行一下水位回调函数
-        if (remaining >= highWaterMark_ && outputBuffer_.readableBytes() < highWaterMark_ && highWaterMarkCallback_)
+        const size_t oldLength = outputBuffer_.readableBytes();
+        const size_t newLength = oldLength + remaining;
+        // 只在缓冲区从水位线以下跨越到水位线以上时通知一次。
+        if (newLength >= highWaterMark_ &&
+            oldLength < highWaterMark_ &&
+            highWaterMarkCallback_)
         {
-            loop_->queueInLoop(std::bind(highWaterMarkCallback_, shared_from_this(), remaining));
+            loop_->queueInLoop(
+                std::bind(highWaterMarkCallback_, shared_from_this(), newLength));
         }
         outputBuffer_.append(buf + nwrote, remaining);
         if (!channel_->isWriting())
@@ -183,7 +214,7 @@ void TcpConnection::connectEstablished()
     channel_->enableReading();
 
     //执行用户给的回调函数，通知用户连接已经建立了
-    connectionCallback_(shared_from_this());
+    if (connectionCallback_) connectionCallback_(shared_from_this());
 }
 
 void TcpConnection::connectDestroyed()
@@ -193,7 +224,7 @@ void TcpConnection::connectDestroyed()
     {
         setState(kDisconnected);
         channel_->disableAll();
-        connectionCallback_(shared_from_this());
+        if (connectionCallback_) connectionCallback_(shared_from_this());
     }
     channel_->remove();
 }
@@ -203,7 +234,8 @@ void TcpConnection::shutdown()
     if (state_ == kConnected)
     {
         setState(kDisconnecting);
-        loop_->runInLoop(std::bind(&TcpConnection::shutdownInLoop, this));
+        const TcpConnectionPtr self = shared_from_this();
+        loop_->runInLoop([self] { self->shutdownInLoop(); });
     }
 }
 
@@ -215,6 +247,15 @@ void TcpConnection::shutdownInLoop()
     }
 }
 
+void TcpConnection::forceClose()
+{
+    const TcpConnectionPtr self = shared_from_this();
+    loop_->runInLoop([self] {
+        if (self->state_ == kConnected || self->state_ == kDisconnecting)
+            self->handleClose();
+    });
+}
+
 
 void defaultConnectionCallback(const TcpConnectionPtr &conn)
 {
@@ -222,6 +263,7 @@ void defaultConnectionCallback(const TcpConnectionPtr &conn)
 }
 void defaultMessageCallback(const TcpConnectionPtr &conn, Buffer *buffer, Timestamp receiveTime)
 {
+    (void)receiveTime;
     LOG_INFO << "DefaultMessageCallback: received " << buffer->readableBytes() << " bytes from connection " << conn->name();
     buffer->retrieveAll();
 }

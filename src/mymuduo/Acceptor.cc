@@ -36,6 +36,16 @@ void Acceptor::listen()
     acceptSocket_.listen();
     acceptChannel_.enableReading();//监听新连接事件，这个时候加入到poller中，poller就会监听这个 acceptChannel_ 的读事件，当有新连接到来时，poller 就会通知 acceptChannel_ 进行处理
 }
+
+void Acceptor::stop()
+{
+    if (!listening_)
+    {
+        return;
+    }
+    listening_ = false;
+    acceptChannel_.disableReading();
+}
 void Acceptor::handleRead()
 {
     InetAddress peerAddr;

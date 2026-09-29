@@ -98,7 +98,8 @@ Logger::Impl::Impl(LogLevel level, int old_errno, const SourceFile& file, int li
     // 格式化时间到内部缓存，避免每次输出日志都调用系统函数获取时间。
     formatTime();
     // 记录线程ID，便于多线程环境下日志的关联。这里留白
-    stream_ << T(CurrentThread::tidString(), CurrentThread::tidStringLength());
+    stream_ << T(CurrentThread::tidString(),
+                 static_cast<unsigned>(CurrentThread::tidStringLength()));
     // 记录日志级别，便于日志过滤和分析。
     stream_ << T(LogLevelName[level], 6);
     if (old_errno != 0)
@@ -111,7 +112,8 @@ void Logger::Impl::formatTime()
 {
     int64_t microSecondsSinceEpoch = time_.getMicroSecondsSinceEpoch();//获得时间戳的微秒数
     time_t seconds = microSecondsSinceEpoch / 1000000;//获得秒数部分
-    int microseconds = microSecondsSinceEpoch % 1000000;//获得微秒数部分
+    int microseconds = static_cast<int>(
+        microSecondsSinceEpoch % 1000000);//获得微秒数部分
     if(seconds != t_lastSecond)
     {
       t_lastSecond = seconds;
@@ -120,20 +122,19 @@ void Logger::Impl::formatTime()
       snprintf(t_time, sizeof(t_time), "%4d%02d%02d %02d:%02d:%02d",
         tm_time.tm_year + 1900, tm_time.tm_mon + 1, tm_time.tm_mday,
         tm_time.tm_hour, tm_time.tm_min, tm_time.tm_sec);
-      //微妙部分
-      //assert(len == 17); (void)len;
-      //需要自己手动去拼接(性能优化，避免每次都调用 snprintf)，因为微秒部分变化频繁，使用 snprintf 可能会有性能问题。
-      char* p = t_time + 17;
-      p[0]= '.';
-      p[1] = microseconds / 100000 + '0';
-      p[2] = microseconds / 10000 % 10 + '0';
-      p[3] = microseconds / 1000 % 10 + '0';  
-      p[4] = microseconds / 100 % 10 + '0';
-      p[5] = microseconds / 10 % 10 + '0';
-      p[6] = microseconds % 10 + '0';
-      p[7] = 'Z';
-      p[8] = ' ';
     }
+    // 只缓存秒级的日期时间；微秒必须每条日志都重新写入。
+    // 否则同一秒内所有日志都会被错误地标记为相同时刻。
+    char* p = t_time + 17;
+    p[0]= '.';
+    p[1] = static_cast<char>(microseconds / 100000 + '0');
+    p[2] = static_cast<char>(microseconds / 10000 % 10 + '0');
+    p[3] = static_cast<char>(microseconds / 1000 % 10 + '0');
+    p[4] = static_cast<char>(microseconds / 100 % 10 + '0');
+    p[5] = static_cast<char>(microseconds / 10 % 10 + '0');
+    p[6] = static_cast<char>(microseconds % 10 + '0');
+    p[7] = 'Z';
+    p[8] = ' ';
     stream_ << T(t_time, 17 + 9); // 包含微秒部分和 'Z' 字符。
 }
 

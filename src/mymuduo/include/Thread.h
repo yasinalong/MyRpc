@@ -16,6 +16,7 @@ public:
 
     void start();
     void join();
+    bool isCurrentThread() const;
 
     void setDefaultname();
 

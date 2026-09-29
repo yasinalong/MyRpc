@@ -14,12 +14,13 @@ std::string MprpcConfig::Load(const std::string& key)
 }
 void skip_space(std::string& str)
 {
-    size_t start = str.find_first_not_of(" ");
+    const char *whitespace = " \t\r\n";
+    size_t start = str.find_first_not_of(whitespace);
     if (start != std::string::npos)
     {
         str = str.substr(start);
     }
-    size_t end = str.find_last_not_of(" ");
+    size_t end = str.find_last_not_of(whitespace);
     if (end != std::string::npos)
     {
         str = str.substr(0, end + 1);
@@ -36,24 +37,22 @@ void MprpcConfig::LoadConfigFile(const char* config_file)
         std::cout << "config file: " << config_file << " is not exist!" << std::endl;
         exit(EXIT_FAILURE);
     }
-    while (!feof(pf))
+    char buf[512] = {0};
+    while (fgets(buf, sizeof(buf), pf) != nullptr)
     {
-        char buf[512] = {0};
-        fgets(buf, 512, pf);
         std::string read_buf(buf);
         skip_space(read_buf);
-        if(read_buf[0] == '#' || read_buf.empty())
+        if(read_buf.empty() || read_buf[0] == '#')
         {
             continue;
         }
-        int idx = read_buf.find('=');
-        if(idx == -1)
+        const std::size_t idx = read_buf.find('=');
+        if(idx == std::string::npos)
         {
             continue;
         }
         std::string key = read_buf.substr(0, idx);
-        int end_idx = read_buf.find('\n', idx);
-        std::string value = read_buf.substr(idx + 1, end_idx - idx - 1);
+        std::string value = read_buf.substr(idx + 1);
         // 去掉key和value的空格
         skip_space(key);
         skip_space(value);
@@ -61,4 +60,3 @@ void MprpcConfig::LoadConfigFile(const char* config_file)
     }
     fclose(pf);
 }
-

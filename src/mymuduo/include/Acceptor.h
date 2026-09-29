@@ -1,5 +1,5 @@
 #ifndef ACCEPTOR_H
-#define ACCETPOR_H
+#define ACCEPTOR_H
 #include "nocopyable.h"
 #include "InetAddress.h"
 #include "Socket.h"
@@ -13,6 +13,7 @@ public:
     Acceptor(EventLoop *loop, const InetAddress &listenAddr, bool reuseport);
     ~Acceptor();
     void listen();
+    void stop();
     bool listening() const { return listening_; }
     void setNewConnectionCallback(const NewConnectionCallback &cb)
     {

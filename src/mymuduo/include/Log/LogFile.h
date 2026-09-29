@@ -1,6 +1,7 @@
 #ifndef LOGFILE_H
 #define LOGFILE_H
 #include <string>
+#include <sys/types.h>
 #include <memory>
 #include <mutex>
 #include "AppendFile.h"
@@ -9,7 +10,7 @@ class LogFile  : public nocopyable
 {
 public:
     LogFile(const std::string &basename
-        , int rollSize
+        , off_t rollSize
         , bool threadSafe = true
         , int flushInterval = 3
         , int checkEveryN = 1024);
@@ -24,7 +25,7 @@ private:
     static std::string getLogFileName(const std::string &basename, time_t *now);
 
     const std::string basename_;
-    const int rollSize_;
+    const off_t rollSize_;
     const int flushInterval_;
     const int checkEveryN_;
 

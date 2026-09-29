@@ -11,8 +11,9 @@ class UserService : public fixbug::UserServiceRpc
 public:
     bool Login(std::string name, std::string pwd)
     {
+        (void)pwd;
         std::cout << "doing local service: Login" << std::endl;
-        std::cout << "name:" << name << " pwd:" << pwd << std::endl;  
+        std::cout << "name:" << name << std::endl;
         return false;
     }
     void Login(::google::protobuf::RpcController* controller,
@@ -20,6 +21,7 @@ public:
                        ::fixbug::LoginResponse* response,
                        ::google::protobuf::Closure* done)
     {
+        (void)controller;
         // 直接从request对象中获取请求数据
         std::string name = request->name();
         std::string pwd = request->pwd();
@@ -42,7 +44,8 @@ int main(int argc, char **argv)
     MprpcApplication::Init(argc, argv);
 
     RpcProvider provider;
-    provider.NotifyService(new UserService());
+    UserService service;
+    provider.NotifyService(&service);
     provider.Run();
     return 0;   
 }

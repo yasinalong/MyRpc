@@ -1,7 +1,5 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.10)
 project(mymuduo)
-
-set(LIBRARY_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/lib)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,6 +17,31 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O${MYMUDUO_OPT_LEVEL} -
 include_directories(${PROJECT_SOURCE_DIR}/include)
 include_directories(${PROJECT_SOURCE_DIR}/include/Log)
 
-aux_source_directory(. SRC_LIST)
+set(SRC_LIST
+	Acceptor.cc
+	AppendFile.cc
+	AsyncLogging.cc
+	Buffer.cc
+	Channel.cc
+	Connector.cc
+	CurrentThread.cc
+	DefaultPoller.cc
+	EpollPoller.cc
+	EventLoop.cc
+	EventLoopThread.cc
+	EventLoopThreadPool.cc
+	InetAddress.cc
+	LogFile.cc
+	LogStream.cc
+	Logging.cc
+	Poller.cc
+	Socket.cc
+	TcpClient.cc
+	TcpConnection.cc
+	TcpConnectionPool.cc
+	TcpServer.cc
+	Thread.cc
+	TimerQueue.cc
+	Timestamp.cc)
 
 add_library(mymuduo SHARED ${SRC_LIST})

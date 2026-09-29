@@ -4,9 +4,12 @@
 #include <exception>
 
 std::atomic_int32_t Thread::numThreads_(0);
-Thread::Thread(ThreadFunc func,const std::string& name):name_(name), started_(false)
-                                                        , joined_(false), tid_(0)
-                                                        ,func_(std::move(func))
+Thread::Thread(ThreadFunc func, const std::string& name)
+    : started_(false),
+      joined_(false),
+      tid_(0),
+      func_(std::move(func)),
+      name_(name)
 {
     setDefaultname();
 }
@@ -26,14 +29,15 @@ void Thread::start()
     }
     sem_t sem;
     sem_init(&sem, 0, 0);
+    const ThreadFunc function = func_;
     try
     {
         thread_ = std::make_shared<std::thread>(
-        [this,&sem]()
+        [this, &sem, function]()
         {
             tid_ = CurrentThread::tid();
             sem_post(&sem);
-            func_();
+            function();
         });
     }
     catch (...)
@@ -55,8 +59,16 @@ void Thread::join()
     joined_ = true;
     if (thread_->joinable())
     {
-        thread_->join();
+        if (isCurrentThread())
+            thread_->detach();
+        else
+            thread_->join();
     }
+}
+
+bool Thread::isCurrentThread() const
+{
+    return thread_ && thread_->get_id() == std::this_thread::get_id();
 }
 void Thread::setDefaultname()
 {

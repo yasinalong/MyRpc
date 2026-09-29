@@ -31,11 +31,18 @@ int Socket::accept(InetAddress *peeraddr)
     sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     socklen_t addrlen = sizeof(addr);
+#ifdef __linux__
+    int connfd = ::accept4(sockfd_, (sockaddr *)&addr, &addrlen,
+                           SOCK_NONBLOCK | SOCK_CLOEXEC);
+#else
     int connfd = ::accept(sockfd_, (sockaddr *)&addr, &addrlen);
+#endif
     if (connfd >= 0)
     {
         peeraddr->setSockAddr(addr);
-        setNonBlockAndCloseOnExec();
+#ifndef __linux__
+        setNonBlockAndCloseOnExec(connfd);
+#endif
     }
     return connfd;
 }
@@ -70,11 +77,16 @@ void Socket::setKeepAlive(bool on)
 
 void Socket::setNonBlockAndCloseOnExec()
 {
-    int flags = ::fcntl(sockfd_, F_GETFL, 0);
-    flags |= O_NONBLOCK;
-    ::fcntl(sockfd_, F_SETFL, flags);
+    setNonBlockAndCloseOnExec(sockfd_);
+}
 
-    flags = ::fcntl(sockfd_, F_GETFD, 0);
+void Socket::setNonBlockAndCloseOnExec(int fd)
+{
+    int flags = ::fcntl(fd, F_GETFL, 0);
+    flags |= O_NONBLOCK;
+    ::fcntl(fd, F_SETFL, flags);
+
+    flags = ::fcntl(fd, F_GETFD, 0);
     flags |= FD_CLOEXEC;//当执行 exec 函数时，自动关闭这个文件描述符
-    ::fcntl(sockfd_, F_SETFD, flags);
+    ::fcntl(fd, F_SETFD, flags);
 }

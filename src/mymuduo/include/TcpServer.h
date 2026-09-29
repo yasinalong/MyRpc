@@ -8,6 +8,7 @@
 #include "Acceptor.h"
 #include "EventLoopThreadPool.h"
 #include <string>
+#include <cstdint>
 #include <memory>
 #include <atomic>
 #include <unordered_map>
@@ -40,7 +41,7 @@ private:
 
     std::atomic_int started_; // 服务器是否已启动
 
-    int nextConnId_;            // 下一个连接的 id
+    std::uint64_t nextConnId_;  // 下一个连接的 id
     ConnectionMap connections_; // 保存所有连接的 map，key 是连接的 name，value 是连接的智能指针
     Option option_;             // 服务器选项
 
@@ -57,6 +58,9 @@ public:
     void setThreadNum(int numThreads);
 
     void start();
+    void stopAccepting();
+    void closeAllConnections();
+    void stop();
 };
 
 #endif // TCPSERVER_H

@@ -1,7 +1,7 @@
 #include "LogFile.h"
 #include <unistd.h>
 LogFile::LogFile(const std::string &basename
-                , int rollSize
+                , off_t rollSize
                 , bool threadSafe
                 , int flushInterval
                 , int checkEveryN)
@@ -75,11 +75,12 @@ void LogFile::append_unlocked(const char *logline, int len)
     }
 }
 
+// 创建一个新的日志文件，更新滚动周期的开始时间和上次滚动时间。
 bool LogFile::rollFile()
 {
     time_t now = 0;
     std::string filename = getLogFileName(basename_, &now);
-    time_t start = now / kRollPerSeconds_ * kRollPerSeconds_;
+    time_t start = now / kRollPerSeconds_ * kRollPerSeconds_;//获得滚动周期的开始时间，单位秒
 
     if (now > lastRoll_)
     {
@@ -92,6 +93,7 @@ bool LogFile::rollFile()
     return false;
 }
 
+// 生成日志文件名，格式为 basename + 时间戳 + 进程号 + .log。
 std::string LogFile::getLogFileName(const std::string &basename, time_t *now)
 {
     std::string filename;

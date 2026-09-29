@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <sys/types.h>
 class Buffer
 {
 public:
@@ -68,8 +69,8 @@ public:
         writeIndex_ += len; // 更新写指针
     }
 
-    size_t readFd(int fd, int *savedErrno); // 从文件描述符 fd 中读取数据到缓冲区中，并返回读取的字节数，如果发生错误则将错误码保存到 savedErrno 中
-    size_t writeFd(int fd, int *savedErrno); // 将缓冲区中的数据写入文件描述符 fd 中，并返回写入的字节数，如果发生错误则将错误码保存到 savedErrno 中
+    ssize_t readFd(int fd, int *savedErrno); // 从文件描述符 fd 中读取数据到缓冲区中，并返回读取的字节数，如果发生错误则将错误码保存到 savedErrno 中
+    ssize_t writeFd(int fd, int *savedErrno); // 将缓冲区中的数据写入文件描述符 fd 中，并返回写入的字节数，如果发生错误则将错误码保存到 savedErrno 中
 private:
     char* begin() { return &*buffer_.begin(); } // 获取缓冲区起始地址
     const char* begin() const { return &*buffer_.begin(); } // 获取缓冲区起始地址（常量版本）

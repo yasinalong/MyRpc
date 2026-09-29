@@ -8,7 +8,8 @@ int main(int argc, char **argv)
 {
     MprpcApplication::Init(argc, argv);
 
-    fixbug::UserServiceRpc_Stub stub(new MprpcChannel());
+    fixbug::UserServiceRpc_Stub stub(
+        new MprpcChannel(), google::protobuf::Service::STUB_OWNS_CHANNEL);
     fixbug::LoginRequest request;
 
     request.set_name("zhang san");

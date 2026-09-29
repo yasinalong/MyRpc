@@ -1,16 +1,13 @@
 #include "Poller.h"
 #include "EpollPoller.h"
+#include "Log/Logging.h"
+
 Poller* Poller::newDefaultPoller(EventLoop *loop)
 {
     if(::getenv("MUDUO_USE_POLL"))
     {
-        //如果环境变量 MUDUO_USE_POLL 存在，就使用 PollPoller
-        //return new PollPoller(loop);
+        // PollPoller 尚未实现，不能因为一个环境变量返回空指针。
+        LOG_WARN << "MUDUO_USE_POLL is not supported; falling back to epoll";
     }
-    else
-    {
-        //默认使用 EpollPoller
-        return new EpollPoller(loop);
-    }
-    return nullptr;
+    return new EpollPoller(loop);
 }

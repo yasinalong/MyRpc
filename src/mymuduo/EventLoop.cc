@@ -1,6 +1,8 @@
 #include "EventLoop.h"
 #include "EpollPoller.h"
 #include "Logging.h"
+#include "TimerQueue.h"
+#include <exception>
 #include <sys/eventfd.h>
 #include <unistd.h>
 #include <string.h>
@@ -20,9 +22,11 @@ EventLoop::EventLoop()
       quit_(false),
       threadId_(CurrentThread::tid()),
       poller_(Poller::newDefaultPoller(this)),
-      callingPendingFunctors_(false),
+      timerQueue_(new TimerQueue(this)),
       wakeupFd_(createEventfd()),
-      wakeupChannel_(new Channel(this, wakeupFd_))
+      wakeupChannel_(new Channel(this, wakeupFd_)),
+      currentActiveChannel_(nullptr),
+      callingPendingFunctors_(false)
 {
     LOG_DEBUG << "EventLoop created " << this << " in thread " << threadId_;
     if (t_loopInThisThread)
@@ -64,15 +68,34 @@ void EventLoop::loop()
     LOG_INFO << "EventLoop " << this << " start looping";
     while(!quit_)
     {
+        // EventLoopThread publishes the loop pointer immediately before
+        // entering loop(). A caller can therefore queue work during this
+        // small startup window. Drain it before the first blocking poll so
+        // startup never depends on an already-written wakeup fd being
+        // observed by epoll.
+        doPendingFunctors();
+        if (quit_) break;
         activeChannels_.clear(); // 清空活跃的 channel 列表
         pollReturnTime_ = poller_->poll(kPollTimeMs, &activeChannels_); // 调用 poller 的 poll 方法，获取活跃的 channel 列表
         for (Channel *channel : activeChannels_)
         {
             currentActiveChannel_ = channel; // 设置当前正在处理的 channel
-            currentActiveChannel_->handleEvent(pollReturnTime_); // 处理事件
+            try
+            {
+                currentActiveChannel_->handleEvent(pollReturnTime_); // 处理事件
+            }
+            catch (const std::exception &exception)
+            {
+                LOG_ERROR << "EventLoop channel callback exception: "
+                          << exception.what();
+            }
+            catch (...)
+            {
+                LOG_ERROR << "EventLoop channel callback exception: unknown";
+            }
         }
         currentActiveChannel_ = nullptr; // 处理完事件后，重置当前正在处理的 channel
-        doPendingFunctors(); // 执行待处理的回调函数
+        doPendingFunctors(); // 执行事件处理期间新加入的回调函数
     }
     LOG_INFO << "EventLoop " << this << " stop looping";
     looping_ = false;
@@ -105,7 +128,19 @@ void EventLoop::doPendingFunctors()
     }
     for (const Functor &functor : functors)
     {
-        functor(); // 执行回调函数
+        try
+        {
+            if (functor) functor(); // 执行回调函数
+        }
+        catch (const std::exception &exception)
+        {
+            LOG_ERROR << "EventLoop pending callback exception: "
+                      << exception.what();
+        }
+        catch (...)
+        {
+            LOG_ERROR << "EventLoop pending callback exception: unknown";
+        }
     }
     callingPendingFunctors_ = false; // 执行完回调函数后，重置标志
 }
@@ -135,6 +170,28 @@ void EventLoop::queueInLoop(Functor cb)
     {
         wakeup(); // 唤醒事件循环，确保能够及时执行回调函数
     }
+}
+
+TimerId EventLoop::runAt(std::chrono::steady_clock::time_point when, Functor cb)
+{
+    return timerQueue_->addTimer(cb, when, std::chrono::milliseconds(0));
+}
+
+TimerId EventLoop::runAfter(std::chrono::milliseconds delay, Functor cb)
+{
+    return runAt(std::chrono::steady_clock::now() + delay, cb);
+}
+
+TimerId EventLoop::runEvery(std::chrono::milliseconds interval, Functor cb)
+{
+    return timerQueue_->addTimer(cb,
+                                 std::chrono::steady_clock::now() + interval,
+                                 interval);
+}
+
+void EventLoop::cancel(TimerId timer_id)
+{
+    timerQueue_->cancel(timer_id);
 }
 
 void EventLoop::updateChannel(Channel *channel)

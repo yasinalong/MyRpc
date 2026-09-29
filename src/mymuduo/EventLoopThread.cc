@@ -1,20 +1,17 @@
 #include "EventLoopThread.h"
 
 EventLoopThread::EventLoopThread(const ThreadInitCallback &cb, const std::string &name)
-    : loop_(nullptr),
-      thread_(std::bind(&EventLoopThread::threadFunc, this), name),
-      callback_(cb),
-      mutex_(),
-      cond_()
+    : state_(new State()),
+      thread_(std::bind(&EventLoopThread::threadFunc, state_, cb), name)
 {
 }
 EventLoopThread::~EventLoopThread()
 {
-    if (loop_ != nullptr)
     {
-        loop_->quit();
-        thread_.join();
+        std::lock_guard<std::mutex> lock(state_->mutex);
+        if (state_->loop != nullptr) state_->loop->quit();
     }
+    thread_.join();
 }
 
 EventLoop *EventLoopThread::startLoop()
@@ -22,32 +19,56 @@ EventLoop *EventLoopThread::startLoop()
     thread_.start();
 
     {
-        std::unique_lock<std::mutex> lock(mutex_);
-        while (loop_ == nullptr)
+        std::unique_lock<std::mutex> lock(state_->mutex);
+        while (state_->loop == nullptr && !state_->initialization_error)
         {
-            cond_.wait(lock);
+            state_->condition.wait(lock);
         }
+        if (state_->initialization_error)
+            std::rethrow_exception(state_->initialization_error);
+        return state_->loop;
     }
-    return loop_;
 }
-void EventLoopThread::threadFunc()
+void EventLoopThread::threadFunc(
+    const std::shared_ptr<State> &state,
+    const ThreadInitCallback &callback)
 {
-    //loop 栈上空间内存自动释放
-    EventLoop loop;
-
-    if (callback_)//threadInitCallback()
+    std::unique_ptr<EventLoop> loop;
+    try
     {
-        callback_(&loop);
+        loop.reset(new EventLoop());
+        if (callback)//threadInitCallback()
+            callback(loop.get());
+    }
+    catch (...)
+    {
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->initialization_error = std::current_exception();
+        state->condition.notify_all();
+        return;
     }
 
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        loop_ = &loop;
-        cond_.notify_one();
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->loop = loop.get();
+        state->condition.notify_one();
     }
 
-    loop.loop();
-    std::lock_guard<std::mutex> lock(mutex_);
-    loop_ = nullptr;
-    
+    try
+    {
+        loop->loop();
+    }
+    catch (...)
+    {
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->initialization_error = std::current_exception();
+    }
+    {
+        // Clear the published pointer before destroying the EventLoop so a
+        // concurrent owner destructor can never call quit() through a stale
+        // pointer.
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->loop = nullptr;
+        state->condition.notify_all();
+    }
 }
